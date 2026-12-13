@@ -10,10 +10,11 @@ import (
 // Level is a finding's severity.
 type Level string
 
+// The three severities a Finding can carry.
 const (
-	OK   Level = "ok"
-	Warn Level = "warning"
-	Fail Level = "fail"
+	OK   Level = "ok"      // check passed; nothing to do
+	Warn Level = "warning" // works, but likely to bite later
+	Fail Level = "fail"    // blocks roost from working until remedied
 )
 
 // FixKind identifies a safe, specific remediation doctor can apply for a
