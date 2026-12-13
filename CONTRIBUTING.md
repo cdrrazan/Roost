@@ -66,7 +66,36 @@ loopback — a loopback bind is a 502 from Caddy with healthy-looking app logs.
   anything non-obvious.
 - `gofmt`, `go vet`, `golangci-lint run`, `go test -race ./...` all clean —
   CI checks the same.
-- Commit messages: imperative summary line; body explains *why*.
+- Fill in the pull request template's checklist, and add a line under
+  `Unreleased` in [CHANGELOG.md](CHANGELOG.md) for anything user-facing.
+
+## Branch names & commits
+
+- **Branch:** `type/desc`, or `type/ISSUE-desc` when there's an issue
+  (`feat/42-django-detection`, `fix/caddy-reload-race`). `type` is the
+  Conventional Commit type below.
+- **Commits** follow [Conventional Commits](https://www.conventionalcommits.org):
+  `feat:` `fix:` `refactor:` `test:` `docs:` `style:` `chore:` `build:` `ci:`
+  `perf:`, with an optional scope (`feat(detect): add Phoenix`). Imperative
+  summary line; the body explains *why*.
+- **One concern per commit.** A test commit precedes the implementation it
+  covers (TDD); a refactor never rides along with a feature.
+
+## Code style
+
+- `gofmt` formatting and the `golangci-lint` config in `.golangci.yml`
+  (standard linters plus `misspell` and `unconvert`). Don't relax the config
+  in a feature PR.
+- Go naming: `MixedCaps` / `mixedCaps`, never underscores; initialisms keep
+  their case (`FQDN`, `URL`, `ID`); package names are short, lower-case, one
+  word.
+- Every exported identifier gets a doc comment that starts with its name.
+  Inline comments explain *why*, not *what*.
+
+## Supporting the project
+
+If roost saves you time, you can support its development through
+[GitHub Sponsors](https://github.com/sponsors/cdrrazan).
 
 ## Questions / conduct
 
