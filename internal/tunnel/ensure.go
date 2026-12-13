@@ -80,6 +80,7 @@ func EnsureTunnel(c *Client, st *state.State, accountID, name string, adopt bool
 // RecordAction is the resolved idempotency state of one planned record.
 type RecordAction string
 
+// The outcomes EnsureRecord can resolve a planned record to.
 const (
 	RecordCreated      RecordAction = "created"
 	RecordPresent      RecordAction = "already present"

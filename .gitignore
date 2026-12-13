@@ -9,3 +9,11 @@
 
 # Fleet Pro — COMMERCIAL, delivered separately (private repo / Gumroad). Never in this public repo.
 fleet-pro/
+
+# Local env files and personal Claude overrides.
+.env
+.env.local
+CLAUDE.local.md
+
+# OS cruft.
+.DS_Store

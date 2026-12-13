@@ -142,6 +142,12 @@ func CheckCredentials(home string) Finding {
 	return ok("credentials", path+" is 0600")
 }
 
+// CheckCloudflare runs the remote-side preflight against the Cloudflare API:
+// token validity, an active zone and SSL depth for every hostname, the named
+// tunnel versus state.json, and whether each planned wildcard DNS record
+// points at the tunnel. It stops early when a missing permission makes the
+// remaining checks meaningless. A record pointing elsewhere is reported as a
+// failure and never auto-repointed by --fix.
 func CheckCloudflare(client *tunnel.Client, st *state.State, tunnelName string, hostnames []string) []Finding {
 	var findings []Finding
 	add := func(f Finding) { findings = append(findings, f) }

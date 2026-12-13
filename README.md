@@ -9,6 +9,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/cdrrazan/roost?include_prereleases)](https://github.com/cdrrazan/roost/releases)
 [![Dependencies: 2](https://img.shields.io/badge/deps-cobra%20%2B%20yaml.v3-blue)](go.mod)
+[![Sponsor](https://img.shields.io/badge/sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/cdrrazan)
 
 **[Website](https://roost.app.rsynk.com) · [Examples](examples/) · [Config reference](docs/configuration.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md)**
 
@@ -840,6 +841,11 @@ is the supervisor.
 - **[Examples](examples/)** — runnable configs from minimal to every-knob, plus a
   [demo with fake data](examples/demo/config.yml) and an
   [`include` walkthrough](examples/includes/).
+- **[Architecture](docs/architecture.md)** — the pipeline, package map and
+  request path, with diagrams.
+- **[Releasing & deploying](docs/deployment.md)** — tag-driven releases
+  (GoReleaser + Homebrew) and the control-panel auto-deploy.
+- **[Changelog](CHANGELOG.md)** — what changed, release by release.
 - **[Runbook](docs/runbook.md)** — copy-paste developer & ops commands: git
   workflow, syncing the binary local + box, adding/updating apps (incl. a forked
   app with its own Dockerfile + Postgres), and common ops.
