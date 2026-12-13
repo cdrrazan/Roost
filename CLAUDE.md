@@ -1,6 +1,16 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository. Personal, uncommitted overrides go in `CLAUDE.local.md` (gitignored). When a command or convention changes, update this file in the same commit.
+
+## Project
+
+- **Name:** roost
+- **What it is:** every app on your laptop (or box), live on your own domain, from one config file
+- **Repo:** `cdrrazan/roost` · **Visibility:** public · **License:** MIT
+- **Stack:** Go 1.27 · cobra 1.10 · yaml.v3 · generates Docker Compose + Caddy + Cloudflare Tunnel · GoReleaser
+- **Live / demo:** https://roost.app.rsynk.com
+- **Author:** Rajan Bhattarai (@cdrrazan) · github@rajan.dev
+- **Tickets:** GitHub issues
 
 ## What roost is
 
@@ -60,3 +70,41 @@ config.yml → detect (framework/port/db) → generate (~/.roost/build/*) → ru
 ## Adding a framework
 
 Touch, in order: `internal/detect/testdata/<framework>-app/` (fixture) → `internal/detect/detect_test.go` (expected `Detection`, first) → `internal/detect/detect.go` (rule, correct priority slot) → `internal/generate/templates/` (Dockerfile template if none fits) → the tables in `README.md` and `site/index.html`.
+
+## How to work in this repo
+
+1. **TDD** (see house rules): failing test first, then implementation, then refactor.
+2. **Before finishing any task:** `gofmt -l .` empty, `go vet ./...` and `golangci-lint run ./...` clean, `go test -race ./...` green, and docs updated (README, `docs/`, `examples/`, `CHANGELOG.md` `Unreleased`, `.env.example`) if behaviour, config keys, commands or flags changed.
+3. **Commit only when Rajan asks**, then in small, atomic Conventional Commits (`feat:` `fix:` `refactor:` `test:` `docs:` `style:` `chore:` `build:` `ci:` `perf:`), one concern per commit. If Rajan says "don't commit" / "I'll commit" / "review only", leave changes unstaged and hand back suggested messages.
+4. **Branches:** base is `develop` (flow: feature → `develop` → `main`; merging to `main` deploys the panel). Never commit directly to `develop` or `main` unless Rajan says "commit to main". Branch name `type/TICKET-desc` or `type/desc`. Push and PRs need Rajan's OK; never force-push, never merge a PR.
+5. **Ask before:** adding a dependency (there are exactly two), changing CLI commands/flags, config keys, env var names or the on-disk layout, or any architectural change.
+6. **Don't guess.** Never invent URLs, credentials, version history or features in docs.
+
+## Code standards
+
+- **Go naming:** `MixedCaps`/`mixedCaps`, no underscores; initialisms keep case (`FQDN`, `URL`, `ID`); short lower-case package names.
+- **Doc comments** on every exported identifier, starting with its name. Inline comments explain *why*, not *what*. No commented-out code. Update comments with the code.
+- **Errors** wrap with context (`fmt.Errorf("...: %w", err)`) and stay actionable.
+
+## Required repo files
+
+Keep present and accurate: `README.md`, `LICENSE` (MIT), `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `CHANGELOG.md` (Keep a Changelog; add to `Unreleased` as you go), `ROADMAP.md`, `.github/` (`PULL_REQUEST_TEMPLATE.md`, `ISSUE_TEMPLATE/`, `CODEOWNERS`, `FUNDING.yml`, `dependabot.yml`, `workflows/ci.yml`), `.editorconfig`, `.gitignore`, `.gitattributes`, `.env.example`, and `docs/` (`architecture.md`, `configuration.md`, `deployment.md`, `runbook.md`).
+
+## Definition of done
+
+- [ ] Test written first and passing; no test touches real Docker or the network
+- [ ] gofmt / vet / golangci-lint clean
+- [ ] Exported identifiers documented
+- [ ] README / `docs/` / `examples/` / `.env.example` updated if behaviour, config or commands changed
+- [ ] `CHANGELOG.md` `Unreleased` entry for user-facing changes
+- [ ] Atomic Conventional Commits, no secrets committed
+- [ ] CI green
+
+## Never
+
+- Commit secrets, `.env`, `~/.roost/credentials` contents or tokens
+- Force-push, or commit directly to `develop` / `main` (unless Rajan says "commit to main")
+- Mix unrelated changes in one commit
+- Add a dependency beyond `cobra` and `yaml.v3`
+- Write into a user's app directory
+- Start, stop or restart the app, servers, Docker or background processes unless asked
