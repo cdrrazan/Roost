@@ -304,11 +304,12 @@ func (r *Runner) Logs(app string, follow bool) error {
 // TunnelHealth is an advisory classification of the cloudflared connector.
 type TunnelHealth string
 
+// The connector states TunnelStatus can report.
 const (
-	TunnelConnected    TunnelHealth = "connected"
-	TunnelReconnecting TunnelHealth = "reconnecting"
-	TunnelDown         TunnelHealth = "down"
-	TunnelUnknown      TunnelHealth = "unknown"
+	TunnelConnected    TunnelHealth = "connected"    // registered with the edge
+	TunnelReconnecting TunnelHealth = "reconnecting" // transient, e.g. after a laptop wake
+	TunnelDown         TunnelHealth = "down"         // not running or failing to register
+	TunnelUnknown      TunnelHealth = "unknown"      // compose or the log tail could not be read
 )
 
 // TunnelStatus classifies the cloudflared connector so `roost status` can
