@@ -1,0 +1,27 @@
+# Changelog
+
+All notable changes to roost are documented here.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+No release has been tagged yet; the first tag will move the entries below into
+a versioned section.
+
+## [Unreleased]
+
+### Added
+
+- Contributor tooling: `.editorconfig`, `.gitattributes`, `CODEOWNERS`, a pull
+  request template, and bug report / feature request issue forms.
+- Dependabot for Go modules and GitHub Actions.
+- `.env.example` listing every environment variable roost reads.
+- `docs/architecture.md` and `docs/deployment.md`, linked from the README.
+- Doc comments on the remaining undocumented exported identifiers.
+- This changelog.
+
+### Changed
+
+- Code of Conduct and security reports now go to github@rajan.dev.
+- `CONTRIBUTING.md` documents Conventional Commits and branch naming.
+
+[Unreleased]: https://github.com/cdrrazan/roost/commits/develop
