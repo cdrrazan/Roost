@@ -52,6 +52,7 @@ const reachTTL = 25 * time.Second
 
 var _ web.Controller = (*stackController)(nil)
 
+// Status reports the per-app state of the generated stack for the panel.
 func (c *stackController) Status() ([]runner.AppStatus, error) {
 	apps, _, err := loadPlanned(c.cmd, c.flags)
 	if err != nil {
