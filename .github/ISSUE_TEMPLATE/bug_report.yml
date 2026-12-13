@@ -1,0 +1,59 @@
+name: 🐛 Bug report
+description: Something roost does is wrong, or an error isn't actionable.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for filing this. Running `roost doctor` first often names the
+        cause and its fix, so please include its output below.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you ran, what you expected, and what you got instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. config.yml with ...
+        2. roost up
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: Relevant config.yml
+      description: Redact real hostnames if you like. Never paste tokens.
+      render: yaml
+  - type: textarea
+    id: doctor
+    attributes:
+      label: "`roost doctor` output"
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: roost version
+      description: Output of `roost version`.
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: OS
+      options:
+        - macOS
+        - Linux
+        - Windows
+    validations:
+      required: true
+  - type: input
+    id: docker
+    attributes:
+      label: Docker version
+      description: Output of `docker version --format '{{.Server.Version}}'`.

@@ -1,0 +1,33 @@
+name: ✨ Feature request
+description: Suggest a feature or a new framework to detect.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        roost is small on purpose. Please check the non-goals in
+        [ROADMAP.md](https://github.com/cdrrazan/roost/blob/develop/ROADMAP.md)
+        before proposing something.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: The situation you're in, not the solution yet.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: How it could work, e.g. a new config key or command flag.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: input
+    id: framework
+    attributes:
+      label: Framework (for detection requests)
+      description: Name, plus the file that identifies it (e.g. `mix.exs`).
