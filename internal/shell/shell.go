@@ -29,6 +29,9 @@ type Runner interface {
 // Exec is the real Runner backed by os/exec.
 type Exec struct{}
 
+// Run executes name with args and captures stdout and stderr. A non-zero
+// exit is returned as an error that names the full command and carries the
+// trimmed stderr, so callers can surface it without re-running anything.
 func (Exec) Run(name string, args ...string) (Result, error) {
 	var stdout, stderr bytes.Buffer
 	cmd := exec.Command(name, args...)
@@ -42,6 +45,8 @@ func (Exec) Run(name string, args ...string) (Result, error) {
 	return res, nil
 }
 
+// Stream executes name with args wired straight to the user's terminal
+// (stdin, stdout, stderr), for long-running output such as `logs -f`.
 func (Exec) Stream(name string, args ...string) error {
 	cmd := exec.Command(name, args...)
 	cmd.Stdin = os.Stdin
@@ -72,6 +77,8 @@ type Fake struct {
 	StreamErr error
 }
 
+// Run records the call and answers with RunFunc, or an empty success when
+// RunFunc is unset.
 func (f *Fake) Run(name string, args ...string) (Result, error) {
 	f.Calls = append(f.Calls, Call{Name: name, Args: args})
 	if f.RunFunc != nil {
@@ -80,6 +87,7 @@ func (f *Fake) Run(name string, args ...string) (Result, error) {
 	return Result{}, nil
 }
 
+// Stream records the call and returns StreamErr.
 func (f *Fake) Stream(name string, args ...string) error {
 	f.Calls = append(f.Calls, Call{Name: name, Args: args})
 	return f.StreamErr
