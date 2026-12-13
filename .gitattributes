@@ -1,0 +1,11 @@
+# Normalise line endings: generated compose/Caddy/Dockerfile output and the
+# shell scripts must stay LF even when edited on Windows.
+* text=auto eol=lf
+
+# Binary assets.
+*.png binary
+*.jpg binary
+*.ico binary
+
+# Detection fixtures are sample apps, not roost's own code.
+internal/detect/testdata/** linguist-vendored
