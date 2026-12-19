@@ -24,4 +24,10 @@ a versioned section.
 - Code of Conduct and security reports now go to github@rajan.dev.
 - `CONTRIBUTING.md` documents Conventional Commits and branch naming.
 
+### Fixed
+
+- API-only Rails apps (`config.api_only = true`, no Propshaft, Sprockets or
+  js/cssbundling gem) no longer fail to build: the generated Dockerfile skips
+  `assets:precompile`, which those apps don't have.
+
 [Unreleased]: https://github.com/cdrrazan/roost/commits/develop
