@@ -24,4 +24,11 @@ a versioned section.
 - Code of Conduct and security reports now go to github@rajan.dev.
 - `CONTRIBUTING.md` documents Conventional Commits and branch naming.
 
+### Fixed
+
+- `roost start <app>` now runs the app's database setup (`db:prepare` /
+  `migrate`, or its `migrate:` override) and its once-only seed after starting
+  it, like `roost up` does. Previously a freshly added app started with an
+  empty database.
+
 [Unreleased]: https://github.com/cdrrazan/roost/commits/develop
