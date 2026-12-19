@@ -29,5 +29,8 @@ a versioned section.
 - API-only Rails apps (`config.api_only = true`, no Propshaft, Sprockets or
   js/cssbundling gem) no longer fail to build: the generated Dockerfile skips
   `assets:precompile`, which those apps don't have.
+- Ruby apps on Postgres get `postgresql-client` in their runtime image, so
+  Rails can load `db/structure.sql` (`db:prepare`, and `db:migrate` on an
+  empty database) instead of failing with "failed to execute: psql".
 
 [Unreleased]: https://github.com/cdrrazan/roost/commits/develop

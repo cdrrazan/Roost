@@ -18,7 +18,7 @@ RUN SECRET_KEY_BASE=dummy-for-precompile RAILS_ENV=production bundle exec rails 
 FROM ruby:{{.RubyTag}}
 WORKDIR /app
 RUN apt-get update -qq \
-	&& apt-get install -y --no-install-recommends default-libmysqlclient-dev libpq-dev libyaml-dev \
+	&& apt-get install -y --no-install-recommends default-libmysqlclient-dev libpq-dev libyaml-dev{{if eq .Database "postgres"}} postgresql-client{{end}} \
 	&& rm -rf /var/lib/apt/lists/* \
 	&& useradd --create-home app
 ENV BUNDLE_PATH=/bundle
