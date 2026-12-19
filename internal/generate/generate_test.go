@@ -85,6 +85,39 @@ func TestPlanRemoteDisablesSourceMount(t *testing.T) {
 	}
 }
 
+func TestPlanAPIOnlyRailsSkipsAssetPrecompile(t *testing.T) {
+	fixtures, err := filepath.Abs(filepath.Join("..", "detect", "testdata"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	resolved := []config.ResolvedApp{
+		{App: config.App{Path: filepath.Join(fixtures, "rails-api-app")}, Name: "api", FQDN: "api.example.com"},
+		{App: config.App{Path: filepath.Join(fixtures, "rails-app")}, Name: "blog", FQDN: "blog.example.com"},
+	}
+	apps, err := Plan(&config.Config{}, resolved)
+	if err != nil {
+		t.Fatalf("Plan: %v", err)
+	}
+	if !apps[0].NoAssets || apps[1].NoAssets {
+		t.Fatalf("NoAssets = %v (api), %v (blog); want true, false", apps[0].NoAssets, apps[1].NoAssets)
+	}
+
+	api, err := RenderDockerfile(apps[0])
+	if err != nil {
+		t.Fatalf("RenderDockerfile(api): %v", err)
+	}
+	if strings.Contains(string(api), "assets:precompile") {
+		t.Errorf("API-only Rails Dockerfile must not precompile assets:\n%s", api)
+	}
+	blog, err := RenderDockerfile(apps[1])
+	if err != nil {
+		t.Fatalf("RenderDockerfile(blog): %v", err)
+	}
+	if !strings.Contains(string(blog), "assets:precompile") {
+		t.Errorf("full-stack Rails Dockerfile should still precompile assets:\n%s", blog)
+	}
+}
+
 func TestHealthCommand(t *testing.T) {
 	cases := []struct{ fw, want string }{
 		{"rails", "ruby -rsocket"}, {"sinatra", "ruby -rsocket"},
