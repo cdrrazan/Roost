@@ -292,24 +292,59 @@ func newLogsCmd(flags *rootFlags) *cobra.Command {
 }
 
 // newStartCmd builds (if needed) and starts a single app's container,
-// for bringing one app up without touching the rest of the stack.
+// for bringing one app up without touching the rest of the stack. It then
+// runs that app's database setup and once-only seed, the same step
+// `roost up` runs, so a freshly added app comes up migrated.
 func newStartCmd(flags *rootFlags) *cobra.Command {
 	return &cobra.Command{
 		Use:   "start <app>",
-		Short: "Build and start one app's container",
+		Short: "Build and start one app's container, then run its DB setup",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
+			apps, _, err := loadPlanned(cmd, flags)
+			if err != nil {
+				return err
+			}
 			r, err := newRunner()
 			if err != nil {
 				return err
 			}
-			if err := r.Start(args[0]); err != nil {
+			prepare := func(selected []generate.App) error {
+				// No profiles: naming the app is an explicit selection, so its
+				// profile must not filter it out of the prepare step.
+				return prepareApps(cmd, r, selected, nil, false, false)
+			}
+			if err := startApp(r, apps, args[0], prepare); err != nil {
 				return err
 			}
 			cmd.Printf("started %s\n", args[0])
 			return nil
 		},
 	}
+}
+
+// startApp starts one app's container, then hands that app alone to prepare
+// when it has database work (a setup command or a seed). Prepare only runs
+// after a successful start, because setup executes inside the container. An
+// app missing from the plan is still started, leaving any compose error to
+// Start, as before this step existed.
+func startApp(r appStarter, apps []generate.App, name string, prepare func([]generate.App) error) error {
+	if err := r.Start(name); err != nil {
+		return err
+	}
+	for _, app := range apps {
+		if app.Name != name {
+			continue
+		}
+		if app.SetupCommand == "" && app.SeedCommand == "" {
+			return nil
+		}
+		if err := prepare([]generate.App{app}); err != nil {
+			return fmt.Errorf("%s started, but %w", name, err)
+		}
+		return nil
+	}
+	return nil
 }
 
 // newStopCmd stops a single app's container, leaving it in place to
