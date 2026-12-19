@@ -85,6 +85,65 @@ func TestPlanRemoteDisablesSourceMount(t *testing.T) {
 	}
 }
 
+func TestPlanAPIOnlyRailsSkipsAssetPrecompile(t *testing.T) {
+	fixtures, err := filepath.Abs(filepath.Join("..", "detect", "testdata"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	resolved := []config.ResolvedApp{
+		{App: config.App{Path: filepath.Join(fixtures, "rails-api-app")}, Name: "api", FQDN: "api.example.com"},
+		{App: config.App{Path: filepath.Join(fixtures, "rails-app")}, Name: "blog", FQDN: "blog.example.com"},
+	}
+	apps, err := Plan(&config.Config{}, resolved)
+	if err != nil {
+		t.Fatalf("Plan: %v", err)
+	}
+	if !apps[0].NoAssets || apps[1].NoAssets {
+		t.Fatalf("NoAssets = %v (api), %v (blog); want true, false", apps[0].NoAssets, apps[1].NoAssets)
+	}
+
+	api, err := RenderDockerfile(apps[0])
+	if err != nil {
+		t.Fatalf("RenderDockerfile(api): %v", err)
+	}
+	if strings.Contains(string(api), "assets:precompile") {
+		t.Errorf("API-only Rails Dockerfile must not precompile assets:\n%s", api)
+	}
+	blog, err := RenderDockerfile(apps[1])
+	if err != nil {
+		t.Fatalf("RenderDockerfile(blog): %v", err)
+	}
+	if !strings.Contains(string(blog), "assets:precompile") {
+		t.Errorf("full-stack Rails Dockerfile should still precompile assets:\n%s", blog)
+	}
+}
+
+func TestRenderDockerfilePostgresRubyAppsGetPsql(t *testing.T) {
+	// Rails loads db/structure.sql with psql (db:prepare, and db:migrate on an
+	// empty database), so a postgres app's runtime image must ship it.
+	runtimeStage := func(t *testing.T, app App) string {
+		t.Helper()
+		out, err := RenderDockerfile(app)
+		if err != nil {
+			t.Fatalf("RenderDockerfile: %v", err)
+		}
+		s := string(out)
+		return s[strings.LastIndex(s, "FROM "):]
+	}
+	pg := App{Name: "api", Framework: "rails", Port: 3000, StartCommand: "bundle exec puma", Database: "postgres"}
+	if got := runtimeStage(t, pg); !strings.Contains(got, "postgresql-client") {
+		t.Errorf("postgres rails runtime stage missing postgresql-client:\n%s", got)
+	}
+	sinatra := App{Name: "svc", Framework: "sinatra", Port: 4567, StartCommand: "bundle exec rackup", Database: "postgres"}
+	if got := runtimeStage(t, sinatra); !strings.Contains(got, "postgresql-client") {
+		t.Errorf("postgres sinatra runtime stage missing postgresql-client:\n%s", got)
+	}
+	mysql := App{Name: "blog", Framework: "rails", Port: 3000, StartCommand: "bundle exec puma", Database: "mysql"}
+	if got := runtimeStage(t, mysql); strings.Contains(got, "postgresql-client") {
+		t.Errorf("mysql rails runtime stage should not install postgresql-client:\n%s", got)
+	}
+}
+
 func TestHealthCommand(t *testing.T) {
 	cases := []struct{ fw, want string }{
 		{"rails", "ruby -rsocket"}, {"sinatra", "ruby -rsocket"},

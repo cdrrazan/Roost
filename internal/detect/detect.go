@@ -40,6 +40,11 @@ type Detection struct {
 	// .ruby-version, the Gemfile ruby line, .node-version, or
 	// package.json engines. Empty when nothing declares one.
 	RuntimeVersion string
+	// NoAssets is true for a Rails app with no asset pipeline: an API-only
+	// app (config.api_only = true) whose Gemfile has no gem that defines
+	// assets:precompile. The generated Dockerfile then skips precompiling,
+	// which would otherwise fail with "Unrecognized command".
+	NoAssets bool
 }
 
 // packageJSON is the subset of package.json detection cares about.
@@ -129,6 +134,7 @@ func Detect(dir string) (Detection, error) {
 			Database:       detectDatabase(dir, read),
 			Redis:          detectRedis(read),
 			RuntimeVersion: rubyVersion(read),
+			NoAssets:       railsNoAssets(read),
 		}, nil
 
 	case has("Gemfile") && has("config.ru") && strings.Contains(read("Gemfile"), "sinatra"):
@@ -287,6 +293,29 @@ func mentionsFlask(read func(string) string) bool {
 		}
 	}
 	return false
+}
+
+// assetGems are the gems that define (or create) the assets:precompile task.
+var assetGems = []string{"propshaft", "sprockets-rails", "jsbundling-rails", "cssbundling-rails"}
+
+// apiOnlyLine matches an uncommented `config.api_only = true`.
+var apiOnlyLine = regexp.MustCompile(`(?m)^\s*config\.api_only\s*=\s*true\b`)
+
+// railsNoAssets reports whether a Rails app has no asset pipeline. Both
+// signals are required: api_only alone isn't enough, because an API app can
+// still add propshaft or a bundling gem, and those bring the task back. Any
+// doubt keeps precompiling, which is the safe default for full-stack apps.
+func railsNoAssets(read func(string) string) bool {
+	if !apiOnlyLine.MatchString(read("config/application.rb")) {
+		return false
+	}
+	gemfile := read("Gemfile")
+	for _, gem := range assetGems {
+		if strings.Contains(gemfile, `"`+gem+`"`) || strings.Contains(gemfile, `'`+gem+`'`) {
+			return false
+		}
+	}
+	return true
 }
 
 // detectRedis reports whether an app needs a Redis broker, from a
