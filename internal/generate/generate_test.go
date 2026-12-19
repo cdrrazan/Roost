@@ -118,6 +118,32 @@ func TestPlanAPIOnlyRailsSkipsAssetPrecompile(t *testing.T) {
 	}
 }
 
+func TestRenderDockerfilePostgresRubyAppsGetPsql(t *testing.T) {
+	// Rails loads db/structure.sql with psql (db:prepare, and db:migrate on an
+	// empty database), so a postgres app's runtime image must ship it.
+	runtimeStage := func(t *testing.T, app App) string {
+		t.Helper()
+		out, err := RenderDockerfile(app)
+		if err != nil {
+			t.Fatalf("RenderDockerfile: %v", err)
+		}
+		s := string(out)
+		return s[strings.LastIndex(s, "FROM "):]
+	}
+	pg := App{Name: "api", Framework: "rails", Port: 3000, StartCommand: "bundle exec puma", Database: "postgres"}
+	if got := runtimeStage(t, pg); !strings.Contains(got, "postgresql-client") {
+		t.Errorf("postgres rails runtime stage missing postgresql-client:\n%s", got)
+	}
+	sinatra := App{Name: "svc", Framework: "sinatra", Port: 4567, StartCommand: "bundle exec rackup", Database: "postgres"}
+	if got := runtimeStage(t, sinatra); !strings.Contains(got, "postgresql-client") {
+		t.Errorf("postgres sinatra runtime stage missing postgresql-client:\n%s", got)
+	}
+	mysql := App{Name: "blog", Framework: "rails", Port: 3000, StartCommand: "bundle exec puma", Database: "mysql"}
+	if got := runtimeStage(t, mysql); strings.Contains(got, "postgresql-client") {
+		t.Errorf("mysql rails runtime stage should not install postgresql-client:\n%s", got)
+	}
+}
+
 func TestHealthCommand(t *testing.T) {
 	cases := []struct{ fw, want string }{
 		{"rails", "ruby -rsocket"}, {"sinatra", "ruby -rsocket"},
