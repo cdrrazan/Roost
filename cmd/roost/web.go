@@ -298,17 +298,18 @@ func (c *stackController) StartApp(name string) error {
 }
 
 // DeployApp pulls the app's git checkout (fast-forward only), then rebuilds
-// and recreates just that container — the panel's redeploy button for a
-// repo-backed app. It reuses the same deployApp that `roost deploy` runs.
+// and recreates just that container and runs its DB setup — the panel's
+// redeploy button for a repo-backed app. It reuses the same deployApp that
+// `roost deploy` runs.
 func (c *stackController) DeployApp(name string, emit func(string)) error {
-	_, resolved, _, err := loadResolved(c.flags)
+	apps, _, err := loadPlanned(c.cmd, c.flags)
 	if err != nil {
 		return err
 	}
 	var path string
-	for i := range resolved {
-		if resolved[i].Name == name {
-			path = resolved[i].Path
+	for i := range apps {
+		if apps[i].Name == name {
+			path = apps[i].Path
 		}
 	}
 	if path == "" {
@@ -318,8 +319,11 @@ func (c *stackController) DeployApp(name string, emit func(string)) error {
 	if err != nil {
 		return err
 	}
-	emit("git pull + rebuild + restart " + name)
-	if err := deployApp(shell.Exec{}, r, path, name); err != nil {
+	emit("git pull + rebuild + restart + migrate " + name)
+	prepare := func(selected []generate.App) error {
+		return prepareApps(c.cmd, r, selected, nil, false, false)
+	}
+	if err := deployApp(shell.Exec{}, r, apps, path, name, prepare); err != nil {
 		return err
 	}
 	emit("deployed " + name)

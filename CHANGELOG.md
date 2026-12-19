@@ -30,5 +30,8 @@ a versioned section.
   `migrate`, or its `migrate:` override) and its once-only seed after starting
   it, like `roost up` does. Previously a freshly added app started with an
   empty database.
+- `roost deploy <app>` and the panel's **Pull & redeploy** now run the app's
+  database setup after rebuilding it, so migrations that arrive with the pull
+  are applied instead of waiting for the next `roost up`.
 
 [Unreleased]: https://github.com/cdrrazan/roost/commits/develop
