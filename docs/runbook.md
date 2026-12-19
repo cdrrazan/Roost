@@ -70,13 +70,12 @@ Panel: **Add app** form takes a GitHub URL *or* a host path (not both), gated by
 ## Update an app from GitHub
 
 ```bash
-roost deploy <app>          # git pull --ff-only + rebuild + restart just <app>
+roost deploy <app>          # git pull --ff-only + rebuild + restart + migrate just <app>
 # panel: app menu -> "Pull & redeploy"  == same thing
 
 # manually-cloned fork (own Dockerfile, NOT added with --repo):
 git -C <path> pull --ff-only
-cd ~/.roost/build && docker compose -p roost up -d --build <app>
-docker exec roost-caddy-1 caddy reload --config /etc/caddy/Caddyfile
+roost start <app>           # rebuild + restart + migrate (runs the app's DB setup)
 ```
 
 ## Forked app: own Dockerfile + Postgres

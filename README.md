@@ -531,7 +531,7 @@ mechanism as `roost enable`), and front it with Access. See the
 | `roost up [--profile p] [--reseed] [--no-seed]` / `down [--remove-dns]` | start (staggered), migrate + seed DB apps / stop the whole stack. `--no-seed` migrates but skips all seeding this run (clean start, no demo data); mutually exclusive with `--reseed`. `down --remove-dns` also deletes the DNS records roost created |
 | `roost uninstall` | stop the stack and delete the DNS records **and** the tunnel roost created (only what `state.json` records — never foreign records or tunnels). Config and build artifacts stay |
 | `roost start <app>` / `stop <app>` / `restart <app>` | act on a single app's container (`start` also runs its DB setup and once-only seed, like `up`) |
-| `roost deploy <app>` | `git pull --ff-only` that app's clone, then rebuild + restart just it — the command CI runs over SSH on a push |
+| `roost deploy <app>` | `git pull --ff-only` that app's clone, rebuild + restart just it, then run its DB setup (migrations) — the command CI runs over SSH on a push |
 | `roost web [--addr] [--token]` | serve a control panel (status, whole-stack and per-app Start/Stop, add an app from a **GitHub URL** or host path, **Pull & redeploy** any git-backed app, remove — all behind a doctor gate) over HTTP; runs as a host process outside the stack, front it with Cloudflare Access |
 | `roost share <app> [--as sub]` | expose one running app at a temporary hostname on your own domain until Ctrl-C — a nicer `cloudflared tunnel --url`. Adds a Caddy route only (the wildcard already covers DNS/ingress/SSL), so nothing is left at the edge if it's killed |
 | `roost status` / `logs [app] [-f]` | state, health, memory, URLs + an advisory **edge** line (tunnel connected / reconnecting-after-wake / down, so a brief 502 isn't mistaken for an app fault) / container logs (all apps if no app named) |
@@ -780,8 +780,9 @@ the data — the only IP-bound thing is your SSH access.
 <summary><b>How do I ship a code change to a running app?</b></summary>
 
 Push to the app's repo, then on the host run `roost deploy <app>`. It does a
-`git pull --ff-only` on that app's clone and rebuilds + restarts **only that
-container**, leaving the rest of the stack up. Fast-forward-only is deliberate:
+`git pull --ff-only` on that app's clone, rebuilds + restarts **only that
+container**, and runs its DB setup (e.g. `db:prepare`), so new migrations are
+applied. The rest of the stack stays up. Fast-forward-only is deliberate:
 if the box's clone has diverged, the deploy fails loudly instead of silently
 merging. roost still never writes into your repo — the clone is yours, it only
 reads and pulls.
