@@ -24,6 +24,19 @@ func TestDetectFixtures(t *testing.T) {
 			},
 		},
 		{
+			// API-only Rails with no asset gem: there is no assets:precompile
+			// task, so the generated Dockerfile must not run it.
+			fixture: "rails-api-app",
+			want: Detection{
+				Framework:    "rails",
+				Signal:       "Gemfile + config/application.rb",
+				Port:         3000,
+				StartCommand: "bundle exec puma -b tcp://0.0.0.0:3000",
+				Database:     "postgres",
+				NoAssets:     true,
+			},
+		},
+		{
 			fixture: "sinatra-app",
 			want: Detection{
 				Framework:    "sinatra",
@@ -309,5 +322,42 @@ func TestDefaults(t *testing.T) {
 func TestDetectMissingDir(t *testing.T) {
 	if _, err := Detect(filepath.Join(t.TempDir(), "nope")); err == nil {
 		t.Fatal("want error for missing directory")
+	}
+}
+
+func TestDetectNoAssetsNeedsAPIOnlyAndNoAssetGem(t *testing.T) {
+	cases := []struct {
+		name, gemfile, application string
+		want                       bool
+	}{
+		{"full-stack app", `gem "rails"`, "config.load_defaults 8.1", false},
+		{"api_only, no asset gem", `gem "rails"`, "config.api_only = true", true},
+		{"api_only with propshaft", "gem \"rails\"\ngem \"propshaft\"", "config.api_only = true", false},
+		{"api_only with sprockets-rails", "gem \"rails\"\ngem \"sprockets-rails\"", "config.api_only = true", false},
+		{"api_only with jsbundling", "gem \"rails\"\ngem \"jsbundling-rails\"", "config.api_only = true", false},
+		{"api_only with cssbundling", "gem \"rails\"\ngem \"cssbundling-rails\"", "config.api_only = true", false},
+		{"api_only commented out", `gem "rails"`, "# config.api_only = true", false},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			dir := t.TempDir()
+			if err := os.MkdirAll(filepath.Join(dir, "config"), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(dir, "Gemfile"), []byte(c.gemfile+"\n"), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			app := "class Application < Rails::Application\n  " + c.application + "\nend\n"
+			if err := os.WriteFile(filepath.Join(dir, "config", "application.rb"), []byte(app), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			d, err := Detect(dir)
+			if err != nil {
+				t.Fatalf("Detect: %v", err)
+			}
+			if d.NoAssets != c.want {
+				t.Errorf("NoAssets = %v, want %v", d.NoAssets, c.want)
+			}
+		})
 	}
 }
