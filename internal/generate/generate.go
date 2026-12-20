@@ -39,6 +39,9 @@ type App struct {
 	// Redis is true when the app needs the shared Redis service; roost
 	// injects REDIS_URL and adds a depends_on.
 	Redis bool
+	// NoAssets is true for an API-only Rails app with no asset pipeline
+	// (detect.Detection.NoAssets): its Dockerfile skips assets:precompile.
+	NoAssets bool
 	// Command overrides the container start command (config command:),
 	// e.g. a worker running "bundle exec sidekiq".
 	Command string
@@ -126,6 +129,7 @@ func Plan(cfg *config.Config, resolved []config.ResolvedApp) ([]App, error) {
 			Profile:        firstNonEmpty(r.Profile, cfg.Defaults.Profile),
 			StaticBuild:    strings.Contains(d.Signal, "vite") || strings.Contains(d.Signal, "astro"),
 			Redis:          d.Redis,
+			NoAssets:       d.NoAssets,
 			Worker:         r.Worker,
 			Category:       r.Category,
 			Volumes:        r.Volumes,
@@ -602,7 +606,7 @@ func RenderDockerfile(app App) ([]byte, error) {
 		NodeTag:       nodeTag(app.RuntimeVersion),
 		PythonTag:     "3.12-slim",
 		PhpTag:        "8.3-cli",
-		RailsAssets:   app.Framework == "rails",
+		RailsAssets:   app.Framework == "rails" && !app.NoAssets,
 		BuildEnvPairs: sortedPairs(app.BuildEnv),
 	}
 	var name string
