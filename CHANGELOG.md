@@ -26,6 +26,13 @@ a versioned section.
 
 ### Fixed
 
+- `roost start <app>` now runs the app's database setup (`db:prepare` /
+  `migrate`, or its `migrate:` override) and its once-only seed after starting
+  it, like `roost up` does. Previously a freshly added app started with an
+  empty database.
+- `roost deploy <app>` and the panel's **Pull & redeploy** now run the app's
+  database setup after rebuilding it, so migrations that arrive with the pull
+  are applied instead of waiting for the next `roost up`.
 - API-only Rails apps (`config.api_only = true`, no Propshaft, Sprockets or
   js/cssbundling gem) no longer fail to build: the generated Dockerfile skips
   `assets:precompile`, which those apps don't have.
