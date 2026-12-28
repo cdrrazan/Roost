@@ -436,6 +436,9 @@ func TestResolveHostnames(t *testing.T) {
 		if skipped[0].Name != "legacy-app" || !strings.Contains(skipped[0].Reason, "no domain configured") {
 			t.Errorf("skipped = %+v, want legacy-app with reason containing %q", skipped[0], "no domain configured")
 		}
+		if skipped[0].MissingPath {
+			t.Error("a missing domain is not a missing path")
+		}
 	})
 
 	t.Run("missing path skips with reason, others still resolve", func(t *testing.T) {
@@ -462,6 +465,9 @@ func TestResolveHostnames(t *testing.T) {
 		if !strings.Contains(skipped[0].Reason, "path does not exist") || !strings.Contains(skipped[0].Reason, gone) {
 			t.Errorf("Reason = %q, want it to name the missing path %q", skipped[0].Reason, gone)
 		}
+		if !skipped[0].MissingPath {
+			t.Error("a missing path must set MissingPath")
+		}
 	})
 
 	t.Run("path that is a file skips with reason", func(t *testing.T) {
@@ -480,6 +486,9 @@ func TestResolveHostnames(t *testing.T) {
 		}
 		if len(skipped) != 1 || !strings.Contains(skipped[0].Reason, "not a directory") {
 			t.Errorf("skipped = %+v, want reason containing %q", skipped, "not a directory")
+		}
+		if len(skipped) == 1 && !skipped[0].MissingPath {
+			t.Error("a path that is a file must set MissingPath")
 		}
 	})
 

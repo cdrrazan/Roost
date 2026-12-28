@@ -324,6 +324,10 @@ type SkippedApp struct {
 	App
 	Name   string
 	Reason string
+	// MissingPath is true when the app was skipped because its path is
+	// gone or isn't a directory (typically a moved folder), as opposed to a
+	// config gap such as a missing domain.
+	MissingPath bool
 }
 
 // Load reads and parses the config file at path, expanding ~ and
@@ -504,10 +508,10 @@ func Resolve(cfg *Config) ([]ResolvedApp, []SkippedApp, error) {
 		}
 
 		if info, err := os.Stat(app.Path); err != nil {
-			skipped = append(skipped, SkippedApp{App: app, Name: name, Reason: "path does not exist: " + app.Path})
+			skipped = append(skipped, SkippedApp{App: app, Name: name, Reason: "path does not exist: " + app.Path, MissingPath: true})
 			continue
 		} else if !info.IsDir() {
-			skipped = append(skipped, SkippedApp{App: app, Name: name, Reason: "path is not a directory: " + app.Path})
+			skipped = append(skipped, SkippedApp{App: app, Name: name, Reason: "path is not a directory: " + app.Path, MissingPath: true})
 			continue
 		}
 
