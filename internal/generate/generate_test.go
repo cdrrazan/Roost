@@ -1217,3 +1217,30 @@ func TestRenderComposeSharedServicesAreLabelled(t *testing.T) {
 		}
 	}
 }
+
+func TestExistingServicesReadsPreviousCompose(t *testing.T) {
+	dir := t.TempDir()
+	got, err := ExistingServices(dir)
+	if err != nil || len(got) != 0 {
+		t.Fatalf("no compose.yml: got %v, %v; want empty, nil", got, err)
+	}
+
+	compose := "name: roost\nservices:\n  blog:\n    image: x\n  caddy:\n    image: caddy\n"
+	if err := os.WriteFile(filepath.Join(dir, "compose.yml"), []byte(compose), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	got, err = ExistingServices(dir)
+	if err != nil {
+		t.Fatalf("ExistingServices: %v", err)
+	}
+	if !got["blog"] || !got["caddy"] || len(got) != 2 {
+		t.Errorf("services = %v, want blog and caddy", got)
+	}
+
+	if err := os.WriteFile(filepath.Join(dir, "compose.yml"), []byte("services: [unclosed"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := ExistingServices(dir); err == nil {
+		t.Error("an unparseable compose.yml must be an error, not an empty stack")
+	}
+}
