@@ -26,6 +26,12 @@ a versioned section.
 
 ### Fixed
 
+- `roost generate`, `roost up` and the panel's **Add app** refuse to
+  regenerate when an app in the running stack has a missing folder (e.g. it
+  was moved). Before, the app was skipped and its route silently dropped, so
+  its hostname served an empty page while the container kept running. The
+  error names each app, its old path, and the fix: point `path:` at the new
+  folder, or `roost remove <app>`.
 - `roost start <app>` now runs the app's database setup (`db:prepare` /
   `migrate`, or its `migrate:` override) and its once-only seed after starting
   it, like `roost up` does. Previously a freshly added app started with an

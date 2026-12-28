@@ -390,6 +390,16 @@ func (c *stackController) AddApp(path, domain, repo string, emit func(string)) e
 		path = dest
 	}
 
+	// Check before touching the config: adding an app regenerates the whole
+	// stack, which must not silently drop an app whose folder moved.
+	if _, _, skipped, err := loadResolved(c.flags); err != nil {
+		return err
+	} else if dir, err := buildDir(); err != nil {
+		return err
+	} else if err := refuseDroppingLiveApps(dir, skipped); err != nil {
+		return err
+	}
+
 	emit("adding to config: " + path)
 	if err := config.AddApp(cfgPath, path, domain, repo); err != nil {
 		return err

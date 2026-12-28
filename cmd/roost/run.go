@@ -69,6 +69,13 @@ func newUpCmd(flags *rootFlags) *cobra.Command {
 			if err != nil {
 				return err
 			}
+			_, _, skipped, err := loadResolved(flags)
+			if err != nil {
+				return err
+			}
+			if err := refuseDroppingLiveApps(dir, skipped); err != nil {
+				return err
+			}
 			if _, err := generate.Generate(dir, apps, opts); err != nil {
 				return err
 			}
